@@ -19,6 +19,7 @@ spec:
       labels:
         app: "yss"
       annotations:
+        image: "{{$.Values.ImageNameGithubYss}}:{{$.Values.ImageTagGithubYss}}"
         checksum/configmap: "{{ include ( print $.Template.BasePath "/" "configmap.yaml" ) . | sha256sum }}"
 
     spec:

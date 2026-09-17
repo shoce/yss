@@ -10,9 +10,7 @@ metadata:
 data:
 
   DEBUG: "{{$.Values.DEBUG}}"
-
   ListenAddr: "{{$.Values.ListenHost}}:{{$.Values.ListenPort}}"
-
   DataDir: "{{ $.Values.DataDir }}"
 
 

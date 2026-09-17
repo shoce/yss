@@ -42,18 +42,9 @@ var (
 
 func init() {
 	NameRe = regexp.MustCompile(NameReString)
-
-	if v := os.Getenv("DEBUG"); v != "" {
-		DEBUG = true
-	}
-
-	if v := os.Getenv("ListenAddr"); v != "" {
-		ListenAddr = v
-	}
-
-	if v := os.Getenv("DataDir"); v != "" {
-		DataDir = v
-	}
+	if v := os.Getenv("DEBUG"); v != "" { DEBUG = true }
+	if v := os.Getenv("ListenAddr"); v != "" { ListenAddr = v }
+	if v := os.Getenv("DataDir"); v != "" { DataDir = v }
 }
 
 func main() {
