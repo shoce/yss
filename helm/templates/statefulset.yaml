@@ -26,7 +26,7 @@ spec:
       volumes:
         - name: "data-dir"
           hostPath:
-            path: "{{$.Values.DataDir}}"
+            path: "{{$.Values.HostPath}}"
             type: "DirectoryOrCreate"
         - name: "zoneinfo"
           hostPath:

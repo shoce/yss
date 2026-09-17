@@ -1,19 +1,16 @@
----
 
 ImageNameGithubYss: "ghcr.io/shoce/yss"
 ImageTagGithubYss: ""
-
 
 DEBUG: ""
 
 ListenHost: ""
 ListenPort: 80
 
+HostPath: "/opt/yss/"
 DataDir: "/yss/"
 
-
 IngressHost: ""
-
 IngressRequestMaxBodySizeString: "1m"
 IngressWhitelistSourceRange: []
 
