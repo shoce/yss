@@ -1,11 +1,12 @@
 /*
 yaml storage system
 */
-
-// GoGet GoFmt GoBuildNull
-
+/*
+GoGet
+GoFmt
+GoBuildNull
+*/
 package main
-
 import (
 	"fmt"
 	"io/ioutil"
@@ -16,30 +17,21 @@ import (
 	"strings"
 	"time"
 )
-
 const (
 	SP = " "
 	NL = "\n"
-
 	NameReString = "^[a-z][-a-z0-9]*$"
-
 	ContentLengthLimit = 108 * 1024
-
 	ListenAddrDef = ":80"
 	DataDirDef    = "/yss/"
 )
-
 var (
 	DEBUG bool
-
 	ListenAddr string = ListenAddrDef
 	DataDir    string = DataDirDef
-
 	NameRe *regexp.Regexp
-
 	F = fmt.Sprintf
 )
-
 func init() {
 	NameRe = regexp.MustCompile(NameReString)
 	if v := os.Getenv("DEBUG"); v != "" { DEBUG = true }

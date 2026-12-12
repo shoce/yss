@@ -1,0 +1,56 @@
+package client
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"time"
+)
+const (
+	SP = " "
+	NL = "\n"
+)
+var (
+	EF = fmt.Errorf
+	F = fmt.Sprintf
+)
+type YssClient struct {
+	YssUrl string `yaml:"-"`
+	DEBUG bool `yaml:"DEBUG"`
+}
+func (client *YssClient) Delete(name string) (error) {
+	if client.DEBUG { perr(F("DEBUG YssDelete name[%s]", client.YssUrl)) }
+	req, err := http.NewRequest(http.MethodDelete, client.YssUrl+name, nil)
+	if err!=nil { return err }
+	resp, err := http.DefaultClient.Do(req)
+	if err!=nil { return err }
+	if resp.StatusCode != 200 { return EF("yss response status %s", resp.Status) }
+	return nil
+}
+func (client *YssClient) Get(name string) ([]byte, error) {
+	if client.DEBUG { perr(F("DEBUG YssGet name[%s]", name)) }
+	req, err := http.NewRequest(http.MethodGet, client.YssUrl+name, nil)
+	if err!=nil { return nil, err }
+	resp, err := http.DefaultClient.Do(req)
+	if err!=nil { return nil, err }
+	if resp.StatusCode != 200 { return nil, EF("yss response status %s", resp.Status) }
+	rbb, err := io.ReadAll(resp.Body)
+	if err!=nil { return nil, err }
+	return rbb, nil
+}
+func (client *YssClient) Put(name string, rbb []byte) (error) {
+	if client.DEBUG { perr(F("DEBUG YssPut name[%s] len<%d>", client.YssUrl, len(rbb))) }
+	req, err := http.NewRequest(http.MethodPut, client.YssUrl+name, bytes.NewBuffer(rbb))
+	if err!=nil { return err }
+	resp, err := http.DefaultClient.Do(req)
+	if err!=nil { return err }
+	if resp.StatusCode != 200 { return EF("yss response status %s", resp.Status) }
+	return nil
+}
+func perr(msg string) {
+	t := time.Now().Local()
+	ts := F( "%d:%02d%02d:%02d%02d:-", t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute())
+	fmt.Fprint(os.Stderr, ts+SP+msg+NL)
+}
+

@@ -1,5 +1,4 @@
 package config
-
 import (
 	"bytes"
 	"fmt"
@@ -7,79 +6,45 @@ import (
 	"net/http"
 	"os"
 	"time"
-
 	yaml "gopkg.in/yaml.v3"
 )
-
-const NL = "\n"
-
+const (
+	SP = " "
+	NL = "\n"
+)
+var (
+	EF = fmt.Errorf
+	F = fmt.Sprintf
+)
 type YssConfig struct {
 	YssUrl string `yaml:"-"`
-
 	DEBUG bool `yaml:"DEBUG"`
 }
-
 func (config *YssConfig) Get() error {
 	req, err := http.NewRequest(http.MethodGet, config.YssUrl, nil)
-	if err != nil {
-		return err
-	}
-
+	if err!=nil { return err }
 	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return err
-	}
-	if resp.StatusCode != 200 {
-		return fmt.Errorf("yss response status %s", resp.Status)
-	}
-
+	if err!=nil { return err }
+	if resp.StatusCode!=200 { return EF("yss response status %s", resp.Status) }
 	rbb, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return err
-	}
-
-	if err := yaml.Unmarshal(rbb, config); err != nil {
-		return err
-	}
-
-	if config.DEBUG {
-		log("DEBUG Config.Get: %+v", config)
-	}
-
+	if err!=nil { return err }
+	if err := yaml.Unmarshal(rbb, config); err != nil { return err }
+	if config.DEBUG { perr(F("DEBUG Config.Get %+v", config)) }
 	return nil
 }
-
 func (config *YssConfig) Put() error {
-	if config.DEBUG {
-		log("DEBUG Config.Put %s %+v", config.YssUrl, config)
-	}
-
+	if config.DEBUG { perr(F("DEBUG Config.Put %s %+v", config.YssUrl, config)) }
 	rbb, err := yaml.Marshal(config)
-	if err != nil {
-		return err
-	}
-
+	if err!=nil { return err }
 	req, err := http.NewRequest(http.MethodPut, config.YssUrl, bytes.NewBuffer(rbb))
-	if err != nil {
-		return err
-	}
-
+	if err!=nil { return err }
 	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return err
-	}
-	if resp.StatusCode != 200 {
-		return fmt.Errorf("yss response status %s", resp.Status)
-	}
-
+	if err!=nil { return err }
+	if resp.StatusCode != 200 { return EF("yss response status %s", resp.Status) }
 	return nil
 }
-
-func log(msg string, args ...interface{}) {
+func perr(msg string) {
 	t := time.Now().Local()
-	ts := fmt.Sprintf(
-		"%03d%02d%02d:"+"%02d%02d",
-		t.Year()%1000, t.Month(), t.Day(), t.Hour(), t.Minute(),
-	)
-	fmt.Fprintf(os.Stderr, ts+" "+msg+NL, args...)
+	ts := F( "%d:%02d%02d:%02d%02d:-", t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute())
+	fmt.Fprint(os.Stderr, ts+SP+msg+NL)
 }
