@@ -20,7 +20,7 @@ import (
 const (
 	SP = " "
 	NL = "\n"
-	NameReString = "^[a-z][-a-z0-9]*$"
+	NameReString = "^[a-z][-.a-z0-9]*$"
 	ContentLengthLimit = 108 * 1024
 	ListenAddrDef = ":80"
 	DataDirDef = "/yss/"
