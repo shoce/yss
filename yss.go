@@ -71,6 +71,30 @@ func yss(rw http.ResponseWriter, req *http.Request) {
 
 	switch req.Method {
 
+	case http.MethodHead:
+
+		finfo, err := os.Stat(path.Join(DataDir, fname))
+		if err!=nil {
+			if os.IsNotExist(err) {
+				perr(F("INFO file [%s] not found", fname))
+				rw.WriteHeader(http.StatusNotFound)
+				return
+			} else {
+				perr(F("ERROR stat file [%s] %v", fname, err))
+				rw.WriteHeader(http.StatusInternalServerError)
+				return
+			}
+		}
+		if finfo!=nil && ! finfo.Mode().IsRegular() {
+			perr(F("ERROR file [%s] is not a regular file", fname))
+			rw.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		perr(F("DEBUG %s [%s] mtime<%s>", req.Method, fname, fmttime(finfo.ModTime())))
+		rw.Header().Set("Date", finfo.ModTime().Format(time.RFC1123))
+		rw.WriteHeader(http.StatusOK)
+		return
+
 	case http.MethodGet:
 
 		bb, err := ioutil.ReadFile(path.Join(DataDir, fname))
@@ -85,6 +109,7 @@ func yss(rw http.ResponseWriter, req *http.Request) {
 		_, err = rw.Write(bb)
 		if err!=nil {
 			perr(F("ERROR write response %v", err))
+			return
 		}
 
 	case http.MethodPut:
@@ -107,6 +132,7 @@ func yss(rw http.ResponseWriter, req *http.Request) {
 		if finfo!=nil && ! finfo.Mode().IsRegular() {
 			perr(F("ERROR file [%s] is not a regular file", fname))
 			rw.WriteHeader(http.StatusInternalServerError)
+			return
 		}
 		bb, err := ioutil.ReadAll(req.Body)
 		if err!=nil {
