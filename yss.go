@@ -40,11 +40,21 @@ var (
 func yss(rw http.ResponseWriter, req *http.Request) {
 	authpass := req.Header.Get(AuthHeaderName)
 	perr(F("DEBUG Authorization [%s]", authpass))
-	if authpass != ReadPass && authpass != WritePass {
-		rw.WriteHeader(http.StatusUnauthorized)
-		return
+	forbidden := false
+	switch req.Method {
+	case http.MethodGet, http.MethodHead:
+		if authpass != ReadPass { forbidden = true }
+	case http.MethodPut, http.MethodDelete:
+		if authpass != WritePass { forbidden = true }
+	default:
+		forbidden = true
 	}
 	fname := req.URL.Path
+	if forbidden {
+		perr(F("INFO %s [%s] ACCESS DENIED", req.Method, fname))
+		rw.WriteHeader(http.StatusForbidden)
+		return
+	}
 	fname = strings.Trim(fname, "/")
 	if fname=="" {
 		perr("ERROR name empty")
@@ -57,6 +67,8 @@ func yss(rw http.ResponseWriter, req *http.Request) {
 		return
 	}
 
+	perr(F("DEBUG %s [%s]", req.Method, fname))
+
 	switch req.Method {
 
 	case http.MethodGet:
@@ -67,7 +79,6 @@ func yss(rw http.ResponseWriter, req *http.Request) {
 			rw.WriteHeader(http.StatusNotFound)
 			return
 		}
-		perr(F("DEBUG GET [%s]", fname))
 		//rw.Header().Set("Content-Type", "application/x-yaml")
 		rw.WriteHeader(http.StatusOK)
 		_, err = rw.Write(bb)
@@ -77,11 +88,6 @@ func yss(rw http.ResponseWriter, req *http.Request) {
 
 	case http.MethodPut:
 
-		if authpass != WritePass {
-			perr(F("ERROR put file [%s] ACCESS DENIED", fname))
-			rw.WriteHeader(http.StatusForbidden)
-			return
-		}
 		if req.ContentLength > ContentLengthLimit {
 			perr(F("ERROR request content length <%d> is more than allowed <%d>", req.ContentLength, ContentLengthLimit))
 			rw.WriteHeader(http.StatusBadRequest)
@@ -107,7 +113,7 @@ func yss(rw http.ResponseWriter, req *http.Request) {
 			rw.WriteHeader(http.StatusInternalServerError)
 			return
 		}
-		perr(F("DEBUG put file [%s] len <%d>", fname, req.ContentLength))
+		perr(F("DEBUG %s [%s] len<%d>", req.Method, fname, req.ContentLength))
 		fnametemp := fname + ".temp"
 		err = os.WriteFile(path.Join(DataDir, fnametemp), bb, 0644)
 		if err != nil {
@@ -166,11 +172,11 @@ func main() {
 	http.HandleFunc("/", yss)
 	go func() {
 		for {
-			perr(F("serving http requests on [%s]", ListenAddr))
+			perr(F("INFO serving http requests on [%s]", ListenAddr))
 			err := http.ListenAndServe(ListenAddr, nil)
 			if err!=nil { perr(F("ERROR http listen %+v", err)) }
 			retryinterval := 3 * time.Second
-			perr(F("retrying http listen in <%s>", retryinterval.Truncate(time.Second)))
+			perr(F("INFO retrying http listen in <%s>", retryinterval.Truncate(time.Second)))
 			time.Sleep(retryinterval)
 		}
 	}()
