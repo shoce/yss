@@ -43,7 +43,7 @@ func yss(rw http.ResponseWriter, req *http.Request) {
 	forbidden := false
 	switch req.Method {
 	case http.MethodGet, http.MethodHead:
-		if authpass != ReadPass { forbidden = true }
+		if authpass != ReadPass && authpass != WritePass { forbidden = true }
 	case http.MethodPut, http.MethodDelete:
 		if authpass != WritePass { forbidden = true }
 	default:
