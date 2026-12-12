@@ -48,6 +48,7 @@ metadata:
 spec:
   parentRefs:
     - name: "traefik"
+      namespace: "traefik"
   hostnames:
     - "{{$.Values.IngressHost}}"
   rules:
