@@ -10,6 +10,9 @@ ListenPort: 80
 HostPath: "/opt/yss/"
 DataDir: "/yss/"
 
+ReadPass: ""
+WritePass: ""
+
 IngressHost: ""
 IngressRequestMaxBodySizeString: "1m"
 IngressWhitelistSourceRange: []

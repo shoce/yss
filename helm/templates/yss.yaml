@@ -1,0 +1,118 @@
+---
+apiVersion: "v1"
+kind: "ConfigMap"
+metadata:
+  name: "yss"
+  labels:
+    app: "yss"
+data:
+  DEBUG: "{{$.Values.DEBUG}}"
+  ListenAddr: "{{$.Values.ListenHost}}:{{$.Values.ListenPort}}"
+  DataDir: "{{ $.Values.DataDir }}"
+  ReadPass: "{{ $.Values.ReadPass }}"
+  WritePass: "{{ $.Values.WritePass }}"
+
+{{ if $.Values.IngressHost -}}
+---
+apiVersion: "networking.k8s.io/v1"
+kind: "Ingress"
+metadata:
+  name: "yss"
+  annotations:
+    kubernetes.io/ingress.allow-http: "false"
+    nginx.ingress.kubernetes.io/proxy-body-size: "{{$.Values.IngressRequestMaxBodySizeString}}"
+    nginx.ingress.kubernetes.io/whitelist-source-range: "{{ $.Values.IngressWhitelistSourceRange | join ", " }}"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "30"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "30"
+spec:
+  ingressClassName: "nginx"
+  tls:
+  - hosts:
+    - "{{$.Values.IngressHost}}"
+  rules:
+  - host: "{{$.Values.IngressHost}}"
+    http:
+      paths:
+      - path: "/"
+        pathType: "Prefix"
+        backend:
+          service:
+            name: "yss"
+            port:
+              number: {{$.Values.ListenPort}}
+{{ end }}
+
+---
+apiVersion: "v1"
+kind: "Service"
+metadata:
+  name: "yss"
+  labels:
+    app: "yss"
+spec:
+  selector:
+    app: "yss"
+  {{ if $.Values.IngressHost -}}
+  # NodePort is needed to see the real client ip address
+  type: "NodePort"
+  externalTrafficPolicy: "Local"
+  {{ else -}}
+  type: "ClusterIP"
+  {{- end }}
+  ports:
+    - port: {{$.Values.ListenPort}}
+
+---
+apiVersion: "apps/v1"
+kind: "StatefulSet"
+metadata:
+  name: "yss"
+  labels:
+    app: "yss"
+spec:
+  selector:
+    matchLabels:
+      app: "yss"
+  template:
+    metadata:
+      name: "yss"
+      labels:
+        app: "yss"
+      annotations:
+        image: "{{$.Values.ImageNameGithubYss}}:{{$.Values.ImageTagGithubYss}}"
+        checksum/values: "{{ $.Values |toJson |sha256sum }}"
+    spec:
+      volumes:
+        - name: "data-dir"
+          hostPath:
+            path: "{{$.Values.HostPath}}"
+            type: "DirectoryOrCreate"
+        - name: "zoneinfo"
+          hostPath:
+            path: "/usr/share/zoneinfo/"
+            type: "Directory"
+        - name: "localtime"
+          hostPath:
+            path: "/etc/localtime"
+            type: "File"
+      containers:
+        - name: "yss"
+          image: "{{$.Values.ImageNameGithubYss}}:{{$.Values.ImageTagGithubYss}}"
+          imagePullPolicy: "IfNotPresent"
+          volumeMounts:
+            - name: "data-dir"
+              mountPath: "{{$.Values.DataDir}}"
+            - name: "zoneinfo"
+              mountPath: "/usr/share/zoneinfo/"
+              readOnly: true
+            - name: "localtime"
+              mountPath: "/etc/localtime"
+              readOnly: true
+          ports:
+            - containerPort: {{$.Values.ListenPort}}
+          envFrom:
+            - configMapRef:
+                name: "yss"
+
+
+
