@@ -95,15 +95,15 @@ func yss(rw http.ResponseWriter, req *http.Request) {
 		}
 		finfo, err := os.Stat(path.Join(DataDir, fname))
 		if err!=nil {
-			perr(F("ERROR stat file [%s] %v", fname, err))
 			if os.IsNotExist(err) {
-				rw.WriteHeader(http.StatusNotFound)
+				perr(F("ERROR file [%s] does not exist", fname))
 			} else {
+				perr(F("ERROR stat file [%s] %v", fname, err))
 				rw.WriteHeader(http.StatusInternalServerError)
+				return
 			}
-			return
 		}
-		if ! finfo.Mode().IsRegular() {
+		if finfo!=nil && ! finfo.Mode().IsRegular() {
 			perr(F("ERROR file [%s] is not a regular file", fname))
 			rw.WriteHeader(http.StatusInternalServerError)
 		}
