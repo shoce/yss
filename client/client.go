@@ -23,7 +23,7 @@ type YssClient struct {
 }
 func (client *YssClient) Delete(name string) (error) {
 	if client.DEBUG { perr(F("DEBUG YssDelete name[%s]", client.Url)) }
-	req, err := http.NewRequest(http.MethodDelete, client.YssUrl+name, nil)
+	req, err := http.NewRequest(http.MethodDelete, client.Url+name, nil)
 	req.Header.Set(AuthHeaderName, client.Pass)
 	if err!=nil { return err }
 	resp, err := http.DefaultClient.Do(req)
@@ -44,7 +44,7 @@ func (client *YssClient) Get(name string) ([]byte, error) {
 	return rbb, nil
 }
 func (client *YssClient) Put(name string, rbb []byte) (error) {
-	if client.DEBUG { perr(F("DEBUG YssPut name[%s] len<%d>", client.YssUrl, len(rbb))) }
+	if client.DEBUG { perr(F("DEBUG YssPut name[%s] len<%d>", client.Url, len(rbb))) }
 	req, err := http.NewRequest(http.MethodPut, client.Url+name, bytes.NewBuffer(rbb))
 	if err!=nil { return err }
 	req.Header.Set(AuthHeaderName, client.Pass)
