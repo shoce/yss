@@ -46,6 +46,8 @@ kind: "HTTPRoute"
 metadata:
   name: "yss"
 spec:
+  parentRefs:
+    - name: "traefik"
   hostnames:
     - "{{$.Values.IngressHost}}"
   rules:
