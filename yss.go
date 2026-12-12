@@ -30,7 +30,8 @@ var (
 	DEBUG bool
 	ListenAddr string = ListenAddrDef
 	DataDir string = DataDirDef
-	AuthPass string
+	ReadPass string
+	WritePass string
 	NameRe *regexp.Regexp
 	EF = fmt.Errorf
 	F = fmt.Sprintf
@@ -39,7 +40,7 @@ var (
 func yss(rw http.ResponseWriter, req *http.Request) {
 	authpass := req.Header.Get(AuthHeaderName)
 	perr(F("DEBUG Authorization [%s]", authpass))
-	if AuthPass!="" && authpass != AuthPass {
+	if authpass != ReadPass && authpass != WritePass {
 		rw.WriteHeader(http.StatusUnauthorized)
 		return
 	}
@@ -76,12 +77,16 @@ func yss(rw http.ResponseWriter, req *http.Request) {
 
 	case http.MethodPut:
 
+		if authpass != WritePass {
+			perr(F("ERROR put file [%s] ACCESS DENIED", fname))
+			rw.WriteHeader(http.StatusForbidden)
+			return
+		}
 		if req.ContentLength > ContentLengthLimit {
 			perr(F("ERROR request content length <%d> is more than allowed <%d>", req.ContentLength, ContentLengthLimit))
 			rw.WriteHeader(http.StatusBadRequest)
 			return
 		}
-
 		finfo, err := os.Stat(path.Join(DataDir, fname))
 		if err!=nil {
 			perr(F("ERROR stat file [%s] %v", fname, err))
@@ -96,7 +101,6 @@ func yss(rw http.ResponseWriter, req *http.Request) {
 			perr(F("ERROR file [%s] is not a regular file", fname))
 			rw.WriteHeader(http.StatusInternalServerError)
 		}
-
 		bb, err := ioutil.ReadAll(req.Body)
 		if err!=nil {
 			perr(F("ERROR read request body %v", err))
@@ -152,8 +156,10 @@ func init() {
 	perr(F("DEBUG ListenAddr [%s]", ListenAddr))
 	if v := os.Getenv("DataDir"); v!="" { DataDir = v }
 	perr(F("DEBUG DataDir [%s]", DataDir))
-	if v := os.Getenv("AuthPass"); v!="" { AuthPass = v }
-	perr(F("DEBUG AuthPass [%s]", AuthPass))
+	if v := os.Getenv("ReadPass"); v!="" { ReadPass = v }
+	perr(F("DEBUG ReadPass [%s]", ReadPass))
+	if v := os.Getenv("WritePass"); v!="" { WritePass = v }
+	perr(F("DEBUG WritePass [%s]", WritePass))
 }
 
 func main() {
