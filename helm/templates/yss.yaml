@@ -53,7 +53,7 @@ spec:
     - name: "traefik"
       namespace: "traefik"
   hostnames:
-    - "{{$.Values.IngressHost}}"
+    - "{{$.Values.HttpRouteHost}}"
   rules:
     - backendRefs:
         - kind: "Service"
