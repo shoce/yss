@@ -30,6 +30,7 @@ var (
 	DEBUG bool
 	ListenAddr string = ListenAddrDef
 	DataDir string = DataDirDef
+	TrashDir string
 	ReadPass string
 	WritePass string
 	NameRe *regexp.Regexp
@@ -159,8 +160,8 @@ func yss(rw http.ResponseWriter, req *http.Request) {
 			return
 		}
 		perr(F("DEBUG %s [%s] len<%d>", req.Method, fname, len(bb)))
-		fnametemp := fname + ".temp"
-		err = os.WriteFile(path.Join(DataDir, fnametemp), bb, 0644)
+		fnametemp := fname + "..yss.temp"
+		err = os.WriteFile(path.Join(DataDir, fnametemp), bb, 0600)
 		if err!=nil {
 			perr(F("ERROR write file [%s] %v", fnametemp, err))
 			rw.WriteHeader(http.StatusInternalServerError)
@@ -169,6 +170,39 @@ func yss(rw http.ResponseWriter, req *http.Request) {
 		err = os.Rename(path.Join(DataDir, fnametemp), path.Join(DataDir, fname))
 		if err!=nil {
 			perr(F("ERROR rename ([%s] [%s]) %v", fnametemp, fname, err))
+			rw.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		rw.WriteHeader(http.StatusOK)
+
+	case http.MethodDelete:
+
+		finfo, err := os.Stat(path.Join(DataDir, fname))
+		if err!=nil {
+			if os.IsNotExist(err) {
+				perr(F("INFO file [%s] not found", fname))
+				rw.WriteHeader(http.StatusOK)
+				return
+			} else {
+				perr(F("ERROR stat file [%s] %v", fname, err))
+				rw.WriteHeader(http.StatusInternalServerError)
+				return
+			}
+		}
+		if finfo!=nil && ! finfo.Mode().IsRegular() {
+			perr(F("ERROR file [%s] is not a regular file", fname))
+			rw.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		err = os.Mkdir(TrashDir, 0700)
+		if err!=nil {
+			perr(F("ERROR mkdir [%s] %v", TrashDir, err))
+			rw.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		err = os.Rename(path.Join(DataDir, fname), path.Join(TrashDir, fname))
+		if err!=nil {
+			perr(F("ERROR rename ([%s] [%s]) %v",path.Join(DataDir, fname), path.Join(TrashDir, fname), err))
 			rw.WriteHeader(http.StatusInternalServerError)
 			return
 		}
@@ -207,6 +241,7 @@ func init() {
 	perr(F("DEBUG ListenAddr [%s]", ListenAddr))
 	if v := os.Getenv("DataDir"); v!="" { DataDir = v }
 	perr(F("DEBUG DataDir [%s]", DataDir))
+	TrashDir = path.Join(DataDir, "trash")
 	if v := os.Getenv("ReadPass"); v!="" { ReadPass = v }
 	perr(F("DEBUG ReadPass [%s]", ReadPass))
 	if v := os.Getenv("WritePass"); v!="" { WritePass = v }
