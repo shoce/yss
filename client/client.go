@@ -25,8 +25,9 @@ type YssClient struct {
 func (client *YssClient) Delete(name string) (error) {
 	httpclient := &http.Client{}
 	if v := client.Timeout; v>0 { httpclient.Timeout = v }
-	if client.DEBUG { perr(F("DEBUG YssDelete name[%s]", client.Url)) }
-	req, err := http.NewRequest(http.MethodDelete, client.Url+name, nil)
+	fileurl := client.Url + name
+	if client.DEBUG { perr(F("DEBUG YssDelete [%s]", fileurl)) }
+	req, err := http.NewRequest(http.MethodDelete, fileurl, nil)
 	req.Header.Set(AuthHeaderName, client.Pass)
 	if err!=nil { return err }
 	resp, err := httpclient.Do(req)
@@ -39,8 +40,9 @@ func (client *YssClient) Delete(name string) (error) {
 func (client *YssClient) Head(name string) (http.Header, error) {
 	httpclient := &http.Client{}
 	if v := client.Timeout; v>0 { httpclient.Timeout = v }
-	if client.DEBUG { perr(F("DEBUG YssHead name[%s]", name)) }
-	req, err := http.NewRequest(http.MethodHead, client.Url+name, nil)
+	fileurl := client.Url + name
+	if client.DEBUG { perr(F("DEBUG YssHead [%s]", fileurl)) }
+	req, err := http.NewRequest(http.MethodHead, fileurl, nil)
 	if err!=nil { return nil, err }
 	req.Header.Set(AuthHeaderName, client.Pass)
 	resp, err := httpclient.Do(req)
@@ -54,8 +56,9 @@ func (client *YssClient) Head(name string) (http.Header, error) {
 func (client *YssClient) Get(name string) ([]byte, error) {
 	httpclient := &http.Client{}
 	if v := client.Timeout; v>0 { httpclient.Timeout = v }
-	if client.DEBUG { perr(F("DEBUG YssGet name[%s]", name)) }
-	req, err := http.NewRequest(http.MethodGet, client.Url+name, nil)
+	fileurl := client.Url + name
+	if client.DEBUG { perr(F("DEBUG YssGet [%s]", fileurl)) }
+	req, err := http.NewRequest(http.MethodGet, fileurl, nil)
 	if err!=nil { return nil, err }
 	req.Header.Set(AuthHeaderName, client.Pass)
 	resp, err := httpclient.Do(req)
@@ -71,8 +74,9 @@ func (client *YssClient) Get(name string) ([]byte, error) {
 func (client *YssClient) Put(name string, rbb []byte) (error) {
 	httpclient := &http.Client{}
 	if v := client.Timeout; v>0 { httpclient.Timeout = v }
-	if client.DEBUG { perr(F("DEBUG YssPut name[%s] len<%d>", client.Url, len(rbb))) }
-	req, err := http.NewRequest(http.MethodPut, client.Url+name, bytes.NewBuffer(rbb))
+	fileurl := client.Url + name
+	if client.DEBUG { perr(F("DEBUG YssPut [%s] len<%d>", fileurl, len(rbb))) }
+	req, err := http.NewRequest(http.MethodPut, fileurl, bytes.NewBuffer(rbb))
 	if err!=nil { return err }
 	req.Header.Set(AuthHeaderName, client.Pass)
 	resp, err := httpclient.Do(req)
