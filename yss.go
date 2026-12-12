@@ -79,6 +79,7 @@ func yss(rw http.ResponseWriter, req *http.Request) {
 			rw.WriteHeader(http.StatusNotFound)
 			return
 		}
+		perr(F("DEBUG %s [%s] len<%d>", req.Method, fname, len(bb)))
 		//rw.Header().Set("Content-Type", "application/x-yaml")
 		rw.WriteHeader(http.StatusOK)
 		_, err = rw.Write(bb)
