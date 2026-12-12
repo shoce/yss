@@ -8,9 +8,9 @@ metadata:
 data:
   DEBUG: "{{$.Values.DEBUG}}"
   ListenAddr: "{{$.Values.ListenHost}}:{{$.Values.ListenPort}}"
-  DataDir: "{{ $.Values.DataDir }}"
-  ReadPass: "{{ $.Values.ReadPass }}"
-  WritePass: "{{ $.Values.WritePass }}"
+  DataDir: "{{$.Values.DataDir}}"
+  ReadPass: "{{$.Values.ReadPass}}"
+  WritePass: "{{$.Values.WritePass}}"
 
 {{ if $.Values.IngressHost -}}
 ---
@@ -40,6 +40,24 @@ spec:
             name: "yss"
             port:
               number: {{$.Values.ListenPort}}
+---
+apiVersion: "gateway.networking.k8s.io/v1"
+kind: "HTTPRoute"
+metadata:
+  name: "yss"
+spec:
+  hostnames:
+    - "{{$.Values.IngressHost}}"
+  rules:
+    - backendRefs:
+        - kind: "Service"
+          name: "yss"
+          port: 80
+          weight: 1
+      matches:
+        - path:
+            type: "PathPrefix"
+            value: "/"
 {{ end }}
 
 ---
