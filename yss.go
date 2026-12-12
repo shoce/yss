@@ -96,7 +96,7 @@ func yss(rw http.ResponseWriter, req *http.Request) {
 		finfo, err := os.Stat(path.Join(DataDir, fname))
 		if err!=nil {
 			if os.IsNotExist(err) {
-				perr(F("ERROR file [%s] does not exist", fname))
+				perr(F("INFO file [%s] NEW FILE", fname))
 			} else {
 				perr(F("ERROR stat file [%s] %v", fname, err))
 				rw.WriteHeader(http.StatusInternalServerError)
@@ -113,10 +113,10 @@ func yss(rw http.ResponseWriter, req *http.Request) {
 			rw.WriteHeader(http.StatusInternalServerError)
 			return
 		}
-		perr(F("DEBUG %s [%s] len<%d>", req.Method, fname, req.ContentLength))
+		perr(F("DEBUG %s [%s] len<%d>", req.Method, fname, len(bb)))
 		fnametemp := fname + ".temp"
 		err = os.WriteFile(path.Join(DataDir, fnametemp), bb, 0644)
-		if err != nil {
+		if err!=nil {
 			perr(F("ERROR write file [%s] %v", fnametemp, err))
 			rw.WriteHeader(http.StatusInternalServerError)
 			return
