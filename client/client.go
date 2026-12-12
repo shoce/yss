@@ -38,7 +38,9 @@ func (client *YssClient) Get(name string) ([]byte, error) {
 	req.Header.Set(AuthHeaderName, client.Pass)
 	resp, err := http.DefaultClient.Do(req)
 	if err!=nil { return nil, err }
-	if resp.StatusCode != 200 { return nil, EF("yss response status %s", resp.Status) }
+	if resp.StatusCode != 200 {
+		return nil, EF("yss response status <%d>[%s]", resp.StatusCode, resp.Status)
+	}
 	rbb, err := io.ReadAll(resp.Body)
 	if err!=nil { return nil, err }
 	return rbb, nil
