@@ -13,6 +13,7 @@ DataDir: "/yss/"
 ReadPass: ""
 WritePass: ""
 
+HttpRouteHost: ""
 IngressHost: ""
 IngressRequestMaxBodySizeString: "1m"
 IngressWhitelistSourceRange: []

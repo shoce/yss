@@ -40,6 +40,9 @@ spec:
             name: "yss"
             port:
               number: {{$.Values.ListenPort}}
+{{ end }}
+
+{{ if $.Values.HttpRouteHost -}}
 ---
 apiVersion: "gateway.networking.k8s.io/v1"
 kind: "HTTPRoute"
