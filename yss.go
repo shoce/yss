@@ -219,18 +219,14 @@ func yss(rw http.ResponseWriter, req *http.Request) {
 }
 
 func fmttime(t time.Time) string {
-	ts := F(
-		"%d:%02d%02d:%02d%02d",
-		t.Year()%1000, t.Month(), t.Day(), t.Hour(), t.Minute(),
-	)
+	ts := F("%d:%02d%02d:%02d%02d", t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute())
 	// https://pkg.go.dev/time#Time.Zone
 	if _, tzoffset := t.Zone(); tzoffset==0 { ts += "+" } else { ts += "-" }
 	return ts
 }
-func perr(msgtext string) {
-	if strings.HasSuffix(msgtext, "DEBUG ") && !DEBUG { return }
-	tnow := time.Now()
-	fmt.Fprint(os.Stderr, "<"+fmttime(tnow)+">"+SP+msgtext+NL)
+func perr(msg string) {
+	if strings.HasSuffix(msg, "DEBUG") && !DEBUG { return }
+	fmt.Fprint(os.Stderr, "<"+fmttime(time.Now().Local())+">"+SP+msg+NL)
 }
 
 func init() {

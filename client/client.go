@@ -86,9 +86,12 @@ func (client *YssClient) Put(name string, rbb []byte) (error) {
 	}
 	return nil
 }
+func fmttime(t time.Time) string {
+	ts := F("%d:%02d%02d:%02d%02d-", t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute())
+	if _, tzoffset := t.Zone(); tzoffset==0 { ts += "+" } else { ts += "-" }
+	return ts
+}
 func perr(msg string) {
-	t := time.Now().Local()
-	ts := F( "%d:%02d%02d:%02d%02d:-", t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute())
-	fmt.Fprint(os.Stderr, ts+SP+msg+NL)
+	fmt.Fprint(os.Stderr, "<"+fmttime(time.Now().Local())+">"+SP+msg+NL)
 }
 
