@@ -1,5 +1,6 @@
 /*
-yaml storage system
+YSS
+Slingshot Storage System
 */
 /*
 GoGet
